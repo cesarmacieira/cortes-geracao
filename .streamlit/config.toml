@@ -3,4 +3,22 @@ gatherUsageStats = false
 
 [theme]
 base = "light"
-primaryColor = "#257de0"
+primaryColor = "#d97706"
+backgroundColor = "#f5f8f8"
+secondaryBackgroundColor = "#e6eef0"
+textColor = "#12303d"
+linkColor = "#00638c"
+borderColor = "#cfdcdf"
+font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap"
+headingFont = "Barlow Condensed:https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap"
+baseRadius = "4px"
+buttonRadius = "4px"
+dataframeHeaderBackgroundColor = "#dfe9ec"
+chartCategoricalColors = ["#0077a8", "#d97706", "#6d4fc4"]
+
+[theme.sidebar]
+backgroundColor = "#0e2c3a"
+secondaryBackgroundColor = "#1b4152"
+textColor = "#eaf3f5"
+borderColor = "#2d5568"
+primaryColor = "#ffb84d"

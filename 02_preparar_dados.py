@@ -86,7 +86,7 @@ def main() -> None:
     locais = ler_locais(usinas)
     base = potencial.adicionar(adicionar(base, ponto), locais)
     base.write_parquet(C.PROCESSADOS / "base.parquet")
-    usinas.write_parquet(C.PROCESSADOS / "usinas.parquet")
+    usinas.join(locais, on="codigo", how="left").write_parquet(C.PROCESSADOS / "usinas.parquet")
     pl.concat([pl.read_parquet(f, columns=["id_subsistema", "din_instante", "val_cmo"]).with_columns(
         pl.col("id_subsistema").str.strip_chars(), pl.col("val_cmo").cast(pl.Float64),
         pl.col("din_instante").cast(pl.Datetime("us")))

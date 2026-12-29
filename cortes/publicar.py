@@ -35,6 +35,13 @@ def gravar_teste(t: pl.DataFrame) -> None:
     _gravar(t.select(*ORDEM, _r("perda", 2), _r("previsto_mw", 2), _r("previsto_base", 2), _r("prob", 3), "corte").sort(ORDEM), "teste")
 
 
+def gravar_mensal(medidos: pl.DataFrame) -> None:
+    """Totais por usina, mês e hora do dia, desde outubro de 2024, para a página de panorama."""
+    _gravar(medidos.group_by("codigo", mes=E("dia").dt.truncate("1mo"), hora="hora").agg(
+        _r("geracao", 6).sum().round(1), _r("perda", 6).sum().round(1), horas_corte=E("corte").sum().cast(pl.Int16), horas=pl.len().cast(pl.Int16))
+        .sort("codigo", "mes", "hora"), "mensal")
+
+
 def treinar_final(base: pl.DataFrame, novo) -> tuple:
     """Treina com todos os dias medidos e guarda até que dia o modelo aprendeu."""
     medidos = base.filter(E("fc").is_not_null())
@@ -69,6 +76,7 @@ def gravar_app(base: pl.DataFrame, pacote: dict) -> date | None:
         (C.DADOS_APP / "proximo_dia.parquet").unlink(missing_ok=True)
     _gravar(medidos.filter(E("dia") > fim - timedelta(days=365)).select(
         *ORDEM, _r("geracao", 2), _r("perda", 2), _r("cap", 1), limitada=E("limitada") > 0).sort(ORDEM), "historico")
+    gravar_mensal(medidos)
     _gravar(pl.read_parquet(C.PROCESSADOS / "usinas.parquet"), "usinas")
     _gravar(pl.read_parquet(C.PROCESSADOS / "cmo.parquet").filter(E("dia") > fim - timedelta(days=365)), "cmo")
     return alvo
