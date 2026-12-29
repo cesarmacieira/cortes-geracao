@@ -18,15 +18,18 @@ h3 {border-left: 5px solid #d97706; padding: 0 0 0 .6rem !important; margin: .9r
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"], [data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {color: #c3d6dc !important; opacity: 1;}
 [data-testid="stMain"] [data-testid="stCaptionContainer"], [data-testid="stMain"] [data-testid="stCaptionContainer"] * {color: #4a626d !important; opacity: 1;}
 
-.topo {position: relative; overflow: hidden; border-radius: 6px; min-height: 176px; padding: 2rem 2.2rem 1.8rem; margin-bottom: .6rem;
+.topo {container-type: inline-size; position: relative; overflow: hidden; border-radius: 6px; min-height: 176px; padding: 2rem 2.2rem 1.8rem; margin-bottom: .6rem;
        background: linear-gradient(100deg, #0e2c3a 0%, #0f4a60 55%, #2a7d8f 78%, #f0a83c 118%); color: #fff;}
 .topo img {position: absolute; right: 0; bottom: 0; height: 100%; width: auto; max-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%); mask-image: linear-gradient(90deg, transparent, #000 22%);}
 .topo .txt {position: relative; max-width: 62%;}
 .topo h1 {color: #fff; font-size: 2.7rem; line-height: 1.05; font-weight: 700; padding: 0; margin: 0 0 .5rem;}
 .topo p {color: #e3f0f3; font-size: 1.08rem; line-height: 1.45; margin: 0;}
+/* com pouco espaço, o desenho fica apagado atrás do texto */
+@container (max-width: 800px) {.topo img {opacity: .16;} .topo .txt {max-width: 100%;}}
 @media (max-width: 760px) {.topo {padding: 1.4rem 1.2rem;} .topo .txt {max-width: 100%;} .topo img {opacity: .18;} .topo h1 {font-size: 2rem;}}
 
 [data-testid="stMetric"] {background: #fff; border: 1px solid #cfdcdf; border-top: 4px solid #0077a8; border-radius: 4px; padding: .8rem 1rem .7rem;}
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] *, [data-testid="stMetricValue"], [data-testid="stMetricValue"] * {white-space: normal !important; overflow: visible !important; text-overflow: clip !important;}
 [data-testid="stMetricValue"] {font-family: "Barlow Condensed", sans-serif; font-weight: 600;}
 [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] {background: #fff; border-radius: 4px;}
 [data-testid="stTabs"] [role="tab"] p {font-size: 1.02rem; font-weight: 600;}
