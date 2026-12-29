@@ -77,11 +77,11 @@ SECOES: list[tuple[str, list]] = [
     ("p", "A regulação separa os cortes em três razões: indisponibilidade externa, confiabilidade elétrica e razão energética (Agência Nacional de Energia Elétrica, 2023). "
           "Em outubro de 2026, uma nova resolução definiu a ordem em que as usinas devem ser reduzidas e criou o rateio posterior dos montantes cortados entre as usinas "
           "(Agência Nacional de Energia Elétrica, 2026). Esse rateio é contábil. Este trabalho trata do corte físico, apurado pelo ONS em cada usina."),
-    ("p", "Saber na véspera em que horas o corte é provável ajuda a escolher o horário de manutenções, a planejar o uso de baterias e a preparar a operação. O ONS publica a "
+    ("p", "Saber, na véspera, em que horas o corte é provável ajuda a escolher o horário de manutenções, a planejar o uso de baterias e a preparar a operação. O ONS publica a "
           "programação do dia seguinte, mas ela mostra só parte dos cortes que vão ocorrer."),
     ("sub", "Objetivos"),
     ("p", "O objetivo geral é avisar, na véspera, em que horas cada usina eólica ou solar deve ter a geração cortada, usando apenas dados públicos. Os objetivos específicos são:"),
-    ("lista", ["medir o acerto do aviso em dias que o modelo não conheceu",
+    ("lista", ["medir o acerto do aviso em dias que o modelo não tinha visto",
                "comparar o aviso com alternativas simples, como a média dos últimos dias e a própria programação do ONS",
                "simular quanto da energia cortada uma bateria instalada na usina recuperaria",
                "deixar os limites do método à vista de quem usa o aplicativo"]),
@@ -99,7 +99,7 @@ SECOES: list[tuple[str, list]] = [
         ["Fator de capacidade (Operador Nacional do Sistema Elétrico, 2026f)", "Latitude e longitude das usinas", "Ligar a usina à previsão do tempo"],
         ["CMO semi-horário (Operador Nacional do Sistema Elétrico, 2026a)", "Custo marginal de operação", "Preço de referência da bateria"]], PROPRIA),
     ("p", "A energia cortada é o campo “geração não realizada apurada final” do ONS. Um conjunto é um grupo de usinas que o ONS opera e mede em conjunto."),
-    ("quadro", "tempo", "Previsões do tempo usadas, todas emitidas na véspera", ["Previsão", "Instituição", "Rodada (UTC)", "Disponível por volta de (Brasília)", "Grade"], [
+    ("quadro", "tempo", "Previsões do tempo usadas, todas emitidas na véspera", ["Previsão", "Instituição", "Rodada (UTC)", "Disponível por volta das (horário de Brasília)", "Grade"], [
         ["IFS", "ECMWF", "0h", "5h", "0,25°"], ["IFS", "ECMWF", "12h", "17h", "0,25°"], ["AIFS", "ECMWF", "12h", "14h30", "0,25°"],
         ["GFS", "NOAA", "12h", "13h", "0,5°"], ["GFS", "NOAA", "18h", "19h", "0,5°"]], "Elaboração própria, com base em European Centre for Medium-Range Weather Forecasts (2026) e National Oceanic and Atmospheric Administration (2026)."),
     ("p", "De cada previsão são usados o vento a 100 m de altura e a radiação solar na superfície, só no recorte do Brasil. O GFS é da NOAA, dos Estados Unidos, e tem domínio público "
@@ -115,8 +115,8 @@ SECOES: list[tuple[str, list]] = [
                "ligar os dois cadastros do ONS, que usam códigos diferentes, comparando a geração programada que aparece em ambos: o par só vale se as séries forem iguais em pelo menos 98% dos horários",
                "levar a previsão do tempo de cada ponto da grade para o local da usina, por interpolação, e para cada hora do dia",
                "calcular o histórico de cortes da usina, dos vizinhos no mesmo ponto de conexão, do estado e da região",
-               "somar a programação de todas as fontes para estimar quanto espaço resta na carga para a energia eólica e solar"]),
-    ("p", f"Corte relevante ocorre em {pc(dados['horas_com_corte'])}% das linhas da base. A previsão do ONS para a usina falta em {pc(dados['linhas_sem_previsao_ons'], 1)}% das linhas, por ausência do dado ou da ligação entre os cadastros. "
+               "somar a programação de todas as fontes para estimar quanto espaço resta na carga para as energias eólica e solar"]),
+    ("p", f"O corte relevante ocorre em {pc(dados['horas_com_corte'])}% das linhas da base. A previsão do ONS para a usina falta em {pc(dados['linhas_sem_previsao_ons'], 1)}% das linhas, por ausência do dado ou da ligação entre os cadastros. "
           f"A previsão do tempo falta em {pc(dados['linhas_sem_previsao_tempo'], 1)}%. Os modelos aceitam valores ausentes, e nenhuma dessas linhas foi preenchida com valor inventado."),
 ]),
 ("Método", [
@@ -138,9 +138,9 @@ SECOES: list[tuple[str, list]] = [
     ("quadro", "ajustes", "Ajustes dos modelos", ["Ajuste", "Geração possível", "Chance e energia cortada"], [
         ["Função de perda", "Erro quadrático", "Logística (chance) e Poisson (energia)"], ["Número de árvores", "250", "400"], ["Taxa de aprendizado", "0,08", "0,04"],
         ["Folhas por árvore, no máximo", "63", "127"], ["Linhas por folha, no mínimo", "100", "400"], ["Entradas sorteadas por divisão", "50%", "30%"], ["Regularização L2", "1,0", "1,0"]], PROPRIA),
-    ("p", "O código da usina não entra nos modelos de corte. Sem ele o erro foi menor na validação, e o aviso também funciona para usinas novas."),
+    ("p", "O código da usina não entra nos modelos de corte. Sem ele, o erro foi menor na validação, e o aviso também funciona para usinas novas."),
     ("sub", "Limiar de aviso"),
-    ("p", f"Há aviso quando a chance de corte chega a {pc(av['limiar'])}%. Esse limiar foi escolhido na validação, como o de maior média harmônica entre precisão e recall. No aplicativo, ele pode ser trocado: "
+    ("p", f"Há aviso quando a chance de corte chega a {pc(av['limiar'])}%. Esse limiar foi escolhido na validação, como o de maior média harmônica entre precisão e *recall*. No aplicativo, ele pode ser trocado: "
           "um limiar mais alto dá menos alarmes falsos e deixa passar mais cortes."),
     ("sub", "Correção de nível da energia"),
     ("p", "A energia estimada é multiplicada por um fator que corrige o exagero ou a falta dos dias recentes ({E:nivel}):"),
@@ -153,7 +153,7 @@ SECOES: list[tuple[str, list]] = [
                "ela descarrega assim que o ONS deixa de limitar a usina, até o limite da conexão, tomado como a maior geração horária do período",
                "a eficiência de ida e volta é de 85%, valor adotado como hipótese e que pode ser trocado no aplicativo",
                "a receita usa, como ponto de partida, o custo marginal de operação (CMO) nas horas de entrega, que não é o preço de contrato nem o preço de liquidação das diferenças (PLD)"]),
-    ("p", "O maior custo que se paga é o valor presente das receitas anuais dividido pela energia da bateria ({E:teto}):"),
+    ("p", "O custo máximo para a bateria se pagar é o valor presente das receitas anuais dividido pela energia da bateria ({E:teto}):"),
     ("eq", "teto", r"I = \frac{E \cdot q}{1000 \cdot B} \cdot \frac{1 - (1 + j)^{-t}}{j}"),
     ("p", "em que *I* é o custo máximo em R$/kWh, *E* é a energia entregue por ano em MWh, *q* é o preço em R$/MWh, *B* é a capacidade da bateria em MWh, *j* é o custo de capital ao ano e *t* é o prazo em anos."),
 ]),
@@ -163,11 +163,11 @@ SECOES: list[tuple[str, list]] = [
     ("quadro", "periodos", "Uso de cada período", ["Período", "Uso", "Regra"], [
         ["Out. 2024 a nov. 2025", "Treino inicial", "Cresce à medida que o tempo avança"],
         ["Dez. 2025 a jul. 2026", "Validação", "Escolhe entradas, ajustes e limiar, em três blocos: dez. 2025, jan. a mar. 2026 e abr. a jul. 2026"],
-        ["1º ago. a 27 dez. 2026", "Teste", "No começo de cada mês o modelo é refeito com o passado e prevê o mês. Nada é ajustado aqui"]], PROPRIA),
-    ("p", f"O teste tem {av['dias']} dias, {av['usinas']} usinas ou conjuntos e {n(g['horas'] / 1000)} mil horas de usina. As quatro versões do modelo foram medidas nesse mesmo período. Ele não serviu para escolher nada, mas a prova mais limpa "
+        ["1º ago. a 27 dez. 2026", "Teste", "No começo de cada mês, o modelo é refeito com o passado e prevê o mês. Nada é ajustado aqui"]], PROPRIA),
+    ("p", f"O teste tem {av['dias']} dias, {av['usinas']} usinas ou conjuntos e {n(g['horas'] / 1000)} mil horas de usina. As quatro versões do modelo foram medidas nesse mesmo período, que não serviu para escolher nada. Mesmo assim, a prova mais limpa "
           "será a dos próximos meses, que o aplicativo registra a cada atualização."),
     ("sub", "Medidas de acerto"),
-    ("lista", ["recall, ou cortes avisados: das horas com corte, quantas foram avisadas",
+    ("lista", ["*recall*, ou cortes avisados: das horas com corte, quantas foram avisadas",
                "precisão, ou avisos corretos: dos avisos dados, quantos viraram corte",
                "alarmes falsos: dos avisos dados, quantos não viraram corte, ou seja, 100% menos a precisão",
                "precisão média (AP): resumo do acerto em todos os limiares, de 0 a 1, indicado quando o evento é menos comum (Saito; Rehmsmeier, 2015)",
@@ -179,8 +179,8 @@ SECOES: list[tuple[str, list]] = [
           "prevista e a programada. Cada uma também recebeu o seu melhor limiar, escolhido na validação."),
     ("sub", "Proteção contra informação do futuro"),
     ("p", f"Um teste automático altera as medições posteriores a D-2 e confirma que as entradas não mudam. Também foi conferida a data de publicação dos arquivos no servidor do ONS: a programação saiu antes do dia em "
-          f"{av['dias'] - av['dias_publicados_depois_no_teste']} dos {av['dias']} dias do teste. Só com esses dias, a precisão é de {pc(av['so_dias_publicados_na_vespera']['precisao'])}% e o recall, de {pc(av['so_dias_publicados_na_vespera']['recall'])}%, "
-          "praticamente iguais aos do teste completo. Em dias mais antigos do treino há arquivos republicados, e não é possível provar que o conteúdo é o da véspera."),
+          f"{av['dias'] - av['dias_publicados_depois_no_teste']} dos {av['dias']} dias do teste. Só com esses dias, a precisão é de {pc(av['so_dias_publicados_na_vespera']['precisao'])}% e o *recall*, de {pc(av['so_dias_publicados_na_vespera']['recall'])}%, "
+          "praticamente iguais aos do teste completo. Em dias mais antigos do treino, há arquivos republicados, e não é possível provar que o conteúdo é o da véspera."),
 ]),
 ("Resultados", [
     ("sub", "Alerta de horas de corte"),
@@ -246,7 +246,7 @@ SECOES: list[tuple[str, list]] = [
           "Os resultados podem mudar um pouco em uma nova execução, porque o ONS revisa os dados publicados. O Apêndice B descreve os arquivos usados pelo aplicativo."),
 ]),
 ("Considerações finais", [
-    ("p", f"O piloto cumpre o objetivo de avisar na véspera as horas de corte com dados públicos. Ele avisa {pc(g['recall'])}% das horas com corte, contra {pc(PROG['recall'])}% da programação do ONS e {pc(M7['recall'])}% da média dos últimos sete dias. O preço disso são cerca de três alarmes falsos em cada dez avisos."),
+    ("p", f"O piloto cumpre o objetivo de avisar, na véspera, as horas de corte, com dados públicos. Ele avisa {pc(g['recall'])}% das horas com corte, contra {pc(PROG['recall'])}% da programação do ONS e {pc(M7['recall'])}% da média dos últimos sete dias. O preço disso são cerca de três alarmes falsos em cada dez avisos."),
     ("p", "O estudo de baterias mostra, com cortes que de fato ocorreram, quanta energia cada tamanho de bateria devolveria, e permite comparar o custo do equipamento com a receita esperada em cada usina."),
     ("p", "A energia cortada por usina não pode ser prevista com precisão a partir de dados públicos na véspera. O ganho seguinte depende de dados da própria usina, como o corte do dia anterior."),
 ]),

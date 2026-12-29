@@ -57,7 +57,7 @@ def fluxo() -> None:
     caixa(ax, 6.2, 4.9, 2.8, 1.1, "Cortes já medidos", "12 meses, hora a hora", LARANJA)
     caixa(ax, 0.9, 3.35, 4.1, 0.95, "Base por usina e hora", "só com o que se sabia na véspera")
     caixa(ax, 0.9, 1.8, 4.1, 0.95, "Geração possível", "quanto a usina geraria sem corte")
-    caixa(ax, 0.0, 0.0, 2.8, 1.2, "Chance de corte", "aviso nas horas em que a\nchance passa do limiar")
+    caixa(ax, 0.0, 0.0, 2.8, 1.2, "Chance de corte", "aviso nas horas em que a\nchance chega ao limiar")
     caixa(ax, 3.1, 0.0, 2.8, 1.2, "Energia cortada", "só para detalhe:\nerro alto por usina", CINZA)
     caixa(ax, 6.2, 1.8, 2.8, 2.5, "Simulação da bateria", "carrega com energia\nque seria cortada e\nentrega quando o ONS\nlibera a usina", LARANJA)
     caixa(ax, 6.2, 0.0, 2.8, 1.2, "Estudo de bateria", "energia recuperada e\ncusto que se paga", LARANJA)

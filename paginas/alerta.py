@@ -30,14 +30,14 @@ def rodar(codigo: str, potencias: tuple, horas: tuple, eficiencia: float) -> dic
 
 
 def faixas(horas) -> str:
-    """[8, 9, 10, 14] vira '8h às 11h e 14h às 15h'."""
+    """[8, 9, 10, 14] vira 'das 8h às 11h e das 14h às 15h'."""
     blocos = []
     for h in sorted(int(h) for h in horas):
         if blocos and blocos[-1][1] == h:
             blocos[-1][1] = h + 1
         else:
             blocos.append([h, h + 1])
-    partes = [f"{a}h às {b}h" for a, b in blocos]
+    partes = [f"{'da' if a < 2 else 'das'} {a}h {'à' if b == 1 else 'às'} {b}h" for a, b in blocos]
     return " e ".join([", ".join(partes[:-1]), partes[-1]] if len(partes) > 1 else partes)
 
 
@@ -83,7 +83,7 @@ with st.sidebar:
     padrao = av["limiar"]
     limiar = st.select_slider("Avisar a partir de que chance", sorted(curva), padrao, format_func=pct)
     st.caption(f"No teste, com este limiar, {pct(curva[limiar]['precisao'])} dos avisos estavam certos e "
-               f"{pct(curva[limiar]['recall'])} das horas com corte foram avisadas. Suba para ter menos alarmes falsos.")
+               f"{pct(curva[limiar]['recall'])} das horas com corte foram avisadas. Suba o limiar para ter menos alarmes falsos.")
 
 aba_dia, aba_bat, aba_teste, aba_modelo, aba_energia = st.tabs(
     ["Aviso de corte", "Bateria", "Avisos e cortes medidos", "Desempenho do aviso", "Detalhes: energia"])
@@ -101,12 +101,12 @@ with aba_dia:
         k = st.columns(3)
         k[0].metric("Usinas com aviso de corte", f"{(por_usina['horas'] > 0).sum()} de {len(por_usina)}")
         k[1].metric("Horas com aviso, por usina avisada", n(por_usina.loc[por_usina["horas"] > 0, "horas"].mean(), 1) if (por_usina["horas"] > 0).any() else "0")
-        k[2].metric("Avisos que são alarme falso", f"{n(10 * (1 - curva[limiar]['precisao']))} em cada 10", help="Medido no teste, com o limiar escolhido ao lado.")
+        k[2].metric("Avisos que são alarmes falsos", f"{n(10 * (1 - curva[limiar]['precisao']))} em cada 10", help="Medido no teste, com o limiar escolhido ao lado.")
         if x.empty:
             st.info("O ONS não programou esta usina para este dia.")
         else:
             horas = x.loc[x["prob"] >= limiar, "hora"]
-            st.markdown(f"#### {u.nom_usina}: " + (f"aviso de corte das {faixas(horas)}" if len(horas) else "sem aviso de corte"))
+            st.markdown(f"#### {u.nom_usina}: " + (f"aviso de corte {faixas(horas)}" if len(horas) else "sem aviso de corte"))
             faixa_do_dia(x["hora"], x["prob"], limiar)
             st.caption(f"Chance de corte em cada hora do dia. Em destaque, as horas com aviso, a partir de {pct(limiar)} de chance.")
 
@@ -227,7 +227,7 @@ with aba_bat:
         teto = investimento_maximo(ano, preco, pot * dur, anos, juros)
         k = st.columns(2)
         k[0].metric("Receita por ano", f"R$ {n(ano * preco / 1e6, 2)} mi")
-        k[1].metric("Custo máximo que se paga", f"R$ {n(teto)} por kWh")
+        k[1].metric("Custo máximo para a bateria se pagar", f"R$ {n(teto)} por kWh")
         st.caption("Compare o custo máximo com a cotação do fornecedor. A conta repete os cortes deste período todos os anos e não inclui "
                    "impostos, operação, desgaste da bateria, compensação paga por cortes nem outras receitas, como reserva de potência.")
 
@@ -254,7 +254,7 @@ with aba_modelo:
                   ("Versão 2, sem previsão do tempo", relatorio("avaliacao_v2")["geral"]), ("Versão 1", relatorio("avaliacao_v1")["geral"]),
                   *((a[0].upper() + a[1:], m) for a, m in av["referencias"].items())]
     recortes = [*((FONTES[f], m) for f, m in av["por_fonte"].items()), *((f"{m[5:]}/{m[:4]}", v) for m, v in av["por_mes"].items())]
-    st.subheader("Contra previsões simples")
+    st.subheader("Comparação com previsões simples")
     st.dataframe([linha(*c) for c in comparados], hide_index=True, width="stretch")
     st.subheader("Por fonte e por mês")
     st.dataframe([linha(*c) for c in recortes], hide_index=True, width="stretch")
@@ -267,7 +267,7 @@ with aba_modelo:
     st.subheader("Limites")
     st.markdown("- Prevê a decisão do ONS a partir da programação da véspera. Falhas de linha e mudanças no próprio dia não são previsíveis aqui.\n"
                 "- O ONS revisa os cortes depois de publicar. As medidas usam a versão baixada, não a que existia em cada véspera.\n"
-                "- Mudanças de regra do ONS, novas linhas e novas usinas exigem treinar de novo. O comando atualizar.py refaz o modelo a cada 31 dias.")
+                "- Mudanças de regra do ONS, novas linhas e novas usinas exigem treinar de novo. O comando `atualizar.py` refaz o modelo a cada 31 dias.")
 
 with aba_energia:
     st.warning(f"**A energia prevista por usina não é precisa: o erro é de {pct(g['wape_usina_dia'])}.** A cada 100 MWh cortados, a previsão erra em média "

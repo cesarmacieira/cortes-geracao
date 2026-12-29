@@ -28,7 +28,7 @@ O ONS às vezes manda usinas eólicas e solares gerarem menos do que poderiam. E
 
 **O que dá para apresentar**
 
-- **Alerta de horas de corte.** O modelo avisa 94% das horas com corte. Cerca de 3 em cada 10 avisos são alarme falso; em dezembro de 2026 foram 4 em cada 10.
+- **Alerta de horas de corte.** O modelo avisa 94% das horas com corte. Cerca de 3 em cada 10 avisos são alarmes falsos; em dezembro de 2026 foram 4 em cada 10.
 - **Estudo de bateria.** Usa os cortes que já aconteceram, então o erro de previsão não entra na conta.
 
 **O que não prometer:** quanta energia cada usina vai perder no dia. Essa estimativa erra 45%: a cada 100 MWh cortados, erra em média 45 para mais ou para menos.
@@ -66,12 +66,12 @@ A previsão é feita na noite da véspera (D-1), depois que o ONS publica a prog
 1. **Entradas:** programação e previsão de geração do ONS para o dia D, previsão do tempo emitida em D-1 e cortes medidos até D-2, porque os de D-1 só saem na
    manhã seguinte. Um teste automático confirma que nenhuma entrada usa medição posterior a D-2.
 2. **Validação, dezembro de 2025 a julho de 2026:** escolhe entradas, ajustes e limiar de aviso, em três períodos, cada um só com o passado.
-3. **Teste, agosto a dezembro de 2026:** no começo de cada mês o modelo é refeito com o passado e prevê o mês. Nada é ajustado aqui.
+3. **Teste, agosto a dezembro de 2026:** no começo de cada mês, o modelo é refeito com o passado e prevê o mês. Nada é ajustado aqui.
 
-O modelo de cortes não usa o código da usina, então serve para usina nova. O de potencial usa, e em usina nova se apoia só nas outras entradas. Na versão 2, sem a programação do ONS, o AP na validação caía de 0,76 para 0,66.
+O modelo de cortes não usa o código da usina, então serve para usina nova. O de geração possível usa esse código e, em usina nova, apoia-se só nas outras entradas. Na versão 2, sem a programação do ONS, o AP na validação caía de 0,76 para 0,66.
 
 A data de publicação no servidor do ONS confirma que a programação saiu antes do dia em 141 dos 149 dias do teste. Só com
-esses dias, o resultado é praticamente igual (precisão 68%, recall 94%). Em dias mais antigos do treino há arquivos
+esses dias, o resultado é praticamente igual (precisão 68%, recall 94%). Em dias mais antigos do treino, há arquivos
 republicados depois, e não dá para provar que o conteúdo é o da véspera.
 
 O código da usina na previsão do ONS é diferente do código na base de cortes. O projeto liga os dois comparando a geração programada,
@@ -108,7 +108,7 @@ Fonte: elaboração própria, com dados do ONS (2026).
 
 - Precisão: dos avisos dados, quantos viraram corte. Recall: das horas com corte, quantas foram avisadas.
 - Erro da energia: soma dos erros absolutos dividida pela energia cortada.
-- O modelo previu 5% de energia cortada a mais no período. Por mês, o desvio foi de -8% a +28%.
+- O modelo previu 5% de energia cortada a mais no período. Por mês, o desvio foi de −8% a +28%.
 - O ONS revisou os cortes do fim de dezembro no meio do trabalho. As quatro versões foram medidas de novo contra os mesmos cortes.
 
 O teste já foi medido nas quatro versões. A prova mais limpa será a dos próximos meses, que a atualização diária registra no aplicativo.
@@ -133,10 +133,10 @@ O resultado muda muito entre usinas: onde o corte dura o dia todo, a bateria enc
 O erro por usina e dia em dezembro foi de 54% na versão 2, 57% na 3 e 56% na 4, com 28% de energia prevista a mais. A versão 4 não resolveu dezembro. O que a investigação mostrou:
 
 - O exagero se concentrou de 10 a 16/12, quando os cortes caíram para 1 a 20 GWh em alguns dias úteis (das 8h às 16h) e o modelo esperava 34 a 73.
-- Nos dias de maior exagero houve menos vento ou menos sol do que o previsto na véspera. O erro de vento e sol, com o de carga, acompanha cerca de 65% da
+- Nos dias de maior exagero, houve menos vento ou menos sol do que o previsto na véspera. O erro de vento e sol, com o de carga, acompanha cerca de 65% da
   variação do erro de um dia para outro em dezembro. Ele não explica a maior parte do excesso médio do mês, cuja causa segue desconhecida.
 - A correção de nível lenta pesou pouco: na versão 3, o excesso era de 27% com ela e de 24% sem ela.
-- Dezembro também teve menos corte por dia, e o mesmo erro em energia vira porcentagem maior.
+- Dezembro também teve menos corte por dia, e o mesmo erro em energia vira uma porcentagem maior.
 
 ### 4.5 Alternativas testadas
 
@@ -168,10 +168,10 @@ A Tabela 3 traz a rodada da versão 3. Os números não se comparam com os da Ta
 | Médias de vários modelos, árvores maiores ou menores, retreino mensal | 62% a 63% | sem ganho relevante |
 | Previsão do tempo, duas rodadas | 57,8% | |
 | Previsão do tempo, três rodadas | 57,2% | usada |
-| Com correção de nível e árvores maiores | 57,5% | versão 3: viés de -16% para -4% e erro do país de 28% para 27% |
+| Com correção de nível e árvores maiores | 57,5% | versão 3: viés de −16% para −4% e erro do país de 28% para 27% |
 | Motivo detalhado do corte (linha que limitou), com duas rodadas | 58,3% | sem ganho |
 | LightGBM e CatBoost, com duas rodadas | 58,1% e 57,8% | mesmo patamar |
-| Prever a parte cortada do potencial | 58,7% | pior |
+| Prever a parte cortada da geração possível | 58,7% | pior |
 | Fluxos entre regiões, balanço por região, peso para dados recentes | sem ganho sobre a versão 2 | descartados |
 | *Teto:* vento e sol medidos, sem erro de previsão | 50,3% | impossível na véspera |
 | *Com dado do cliente:* corte da própria usina na véspera, até as 18h | 55,1% | não está no app |
@@ -183,7 +183,7 @@ ocorrer, o corte de ontem e as decisões do ONS no próprio dia. Conferido em 28
 
 ## 5 Limitações
 
-- Cerca de três em cada dez avisos são alarme falso. O aviso serve para planejar a operação do dia.
+- Cerca de três em cada dez avisos são alarmes falsos. O aviso serve para planejar a operação do dia.
 - A energia prevista por usina erra 45% e não serve para liquidar contrato nem para prometer uma perda ao cliente.
 - O ONS revisa os cortes depois de publicar. As medidas usam a versão baixada em 29/12/2026.
 - Falhas de linha e decisões do próprio dia não aparecem na programação da véspera.
@@ -208,7 +208,7 @@ O aplicativo só lê `dados_app/`, `relatorios/` e `documentacao/`.
 
 ### 6.2 Refazer ou atualizar
 
-Precisa de `requirements-treino.txt`. Não usa GPU.
+É preciso instalar `requirements-treino.txt`. Não é necessário ter GPU.
 
 **Quadro 2 – Etapas do projeto**
 
@@ -234,7 +234,7 @@ As etapas 1 a 6 só são necessárias para refazer o estudo todo.
 
 1. Em [share.streamlit.io](https://share.streamlit.io), entre com a conta do GitHub dona do repositório e clique em **Create app**.
 2. Escolha o repositório, o branch `main` e o arquivo `app.py`. Em **Advanced settings**, escolha Python 3.12. O app não precisa de senha nem de chave.
-3. Para trazer uma previsão nova ao app publicado, rode `python atualizar.py` no computador, faça commit de `dados_app/` e envie. O app se atualiza sozinho.
+3. Para trazer uma previsão nova para o app publicado, rode `python atualizar.py` no computador, faça commit de `dados_app/` e envie. O app se atualiza sozinho.
    Cada envio soma até 12 MB ao histórico do repositório, então prefira atualizar só quando for apresentar.
 
 Os dados brutos (`data/`) e o modelo treinado ficam fora do repositório. As etapas 01 a 04 refazem os dois.

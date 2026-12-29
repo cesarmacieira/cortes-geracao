@@ -76,7 +76,7 @@ def topo(titulo: str, frase: str) -> None:
 
 def dia(horas, chances, limiar: float) -> None:
     """Faixa das 24 horas: em destaque, as horas com aviso de corte."""
-    cel = "".join(f'<div class="{"sim" if p >= limiar else ""}" title="{h}h às {h + 1}h: {100 * p:.0f}% de chance de corte"><b>{h}h</b><span>{100 * p:.0f}%</span></div>' for h, p in zip(horas, chances))
+    cel = "".join(f'<div class="{"sim" if p >= limiar else ""}" title="De {h}h a {h + 1}h: {100 * p:.0f}% de chance de corte"><b>{h}h</b><span>{100 * p:.0f}%</span></div>' for h, p in zip(horas, chances))
     st.html(f'<div class="dia">{cel}</div>')
 
 
