@@ -18,9 +18,10 @@ meses = sorted(m["mes"].unique())
 nome_mes = lambda t: f"{pd.Timestamp(t):%m/%Y}"
 
 c1, c2, c3 = st.columns([2, 1, 1])
-ini, fim = c1.select_slider("Período", meses, (meses[-12], meses[-1]), format_func=nome_mes)
-fonte = c2.selectbox("Fonte", ["Todas", *FONTES.values()])
-estado = c3.selectbox("Estado", ["Todos", *sorted(m["id_estado"].unique())])
+st.session_state.setdefault("pan_periodo", (meses[-12], meses[-1]))
+ini, fim = c1.select_slider("Período", meses, format_func=nome_mes, key="pan_periodo")
+fonte = c2.selectbox("Fonte", ["Todas", *FONTES.values()], key="pan_fonte")
+estado = c3.selectbox("Estado", ["Todos", *sorted(m["id_estado"].unique())], key="pan_estado")
 x = m[m["mes"].between(ini, fim) & ((fonte == "Todas") | (m["fonte"].map(FONTES) == fonte)) & ((estado == "Todos") | (m["id_estado"] == estado))]
 if x.empty or x["perda"].sum() <= 0:
     st.info("Não há cortes medidos com estes filtros.")
@@ -61,10 +62,10 @@ p["horas_pct"] = 100 * p["horas_corte"] / p["horas"]
 v = p.dropna(subset=["lat", "lon"])
 fig = go.Figure(go.Scattermap(lat=v["lat"], lon=v["lon"], text=v["nom_usina"], customdata=v[["perda", "parte"]] / [1000, 1], mode="markers",
                               marker=dict(size=7 + 28 * (v["perda"] / v["perda"].max()) ** 0.5, color=v["parte"], colorscale=[[0, "#cfe3ea"], [1, "#00435f"]], cmin=0,
-                                          opacity=0.85, colorbar=dict(title="% cortado")),
+                                          opacity=0.85, colorbar=dict(title=dict(text="% da geração possível que foi cortada", side="top"), orientation="h", thickness=12, x=0.5, xanchor="center", y=-0.02, yanchor="top")),
                               hovertemplate="<b>%{text}</b><br>%{customdata[0]:,.1f} GWh cortados<br>%{customdata[1]:.0f}% da geração possível<extra></extra>"))
 centro = dict(lat=float(v["lat"].mean()), lon=float(v["lon"].mean())) if len(v) else dict(lat=-12, lon=-42)
-fig.update_layout(height=520, margin=dict(l=0, r=0, t=0, b=0), separators=",.", map=dict(style="carto-positron", center=centro, zoom=3.6 if estado == "Todos" else 5.5))
+fig.update_layout(height=580, margin=dict(l=0, r=0, t=0, b=75), paper_bgcolor="rgba(0,0,0,0)", separators=",.", map=dict(style="carto-positron", center=centro, zoom=3.6 if estado == "Todos" else 5.5))
 st.plotly_chart(fig, width="stretch", key="mapa")
 st.caption("O tamanho do ponto indica a energia cortada. A cor indica a parte da geração possível que foi cortada.")
 

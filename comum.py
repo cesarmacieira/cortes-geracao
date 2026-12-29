@@ -38,6 +38,8 @@ def pct(v: float, casas: int = 0) -> str:
 
 
 def energia(mwh: float) -> str:
+    if mwh >= 1_000_000:
+        return f"{n(mwh / 1e6, 1)} TWh"
     return f"{n(mwh / 1000, 1)} GWh" if mwh >= 10_000 else f"{n(mwh)} MWh"
 
 
@@ -50,4 +52,6 @@ def ajustar(fig: go.Figure, y: str, x: str = "", altura: int = 320) -> go.Figure
                       legend=dict(orientation="h", y=1.12), xaxis_title=x, yaxis_title=y, bargap=0.15,
                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(family="Barlow, sans-serif", size=14, color="#12303d"))
     fig.update_yaxes(rangemode="tozero")
+    tinta = dict(tickfont=dict(color="#3f5a66", size=13), title_font=dict(color="#3f5a66", size=14))
+    fig.update_xaxes(**tinta).update_yaxes(**tinta)
     return fig

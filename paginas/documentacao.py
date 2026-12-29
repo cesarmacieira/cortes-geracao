@@ -45,29 +45,35 @@ def mostrar(blocos: list, num: str) -> None:
 
 
 nomes = ["Resumo", *(f"{i} {t}" for i, (t, _) in enumerate(SECOES, 1)), "Referências", *(f"Apêndice {chr(65 + i)}: {t}" for i, (t, _) in enumerate(APENDICES))]
-secao = st.radio("Seção", nomes, key="secao", horizontal=True)
-i = nomes.index(secao)
-with st.container(border=True):
-    st.subheader(secao)
-    if i == 0:
-        st.write(RESUMO)
-        st.write(f"**Palavras-chave:** {PALAVRAS}")
-    elif i <= len(SECOES):
-        mostrar(SECOES[i - 1][1], str(i))
-    elif secao == "Referências":
-        for r in REFERENCIAS:
-            st.markdown(re.sub(r"(?<!\()(https?://\S+?)(?=\.?(\s|$))", r"<\1>", r))
-    else:
-        k = i - len(SECOES) - 2
-        mostrar(APENDICES[k][1], chr(65 + k))
 
 
 def ir(para: int) -> None:
-    st.session_state["secao"] = nomes[para]
+    st.session_state["secao"], st.session_state["subir"] = nomes[para], True
 
 
+indice, leitura = st.columns([1, 3], gap="medium")
+with indice.container(border=True, key="indice"):
+    secao = st.radio("Seções", nomes, key="secao")
+i = nomes.index(secao)
+with leitura:
+    with st.container(border=True, key="leitura"):
+        st.subheader(secao)
+        if i == 0:
+            st.write(RESUMO)
+            st.write(f"**Palavras-chave:** {PALAVRAS}")
+        elif i <= len(SECOES):
+            mostrar(SECOES[i - 1][1], str(i))
+        elif secao == "Referências":
+            for r in REFERENCIAS:
+                st.markdown(re.sub(r"(?<!\()(https?://\S+?)(?=\.?(\s|$))", r"<\1>", r))
+        else:
+            k = i - len(SECOES) - 2
+            mostrar(APENDICES[k][1], chr(65 + k))
 a, b = st.columns(2)
 if i > 0:
     a.button(f"Anterior: {nomes[i - 1]}", on_click=ir, args=(i - 1,), width="stretch", icon=":material/arrow_back:")
 if i < len(nomes) - 1:
     b.button(f"Próxima: {nomes[i + 1]}", on_click=ir, args=(i + 1,), width="stretch", icon=":material/arrow_forward:")
+if st.session_state.pop("subir", False):
+    # os botões ficam no fim do texto: a nova seção precisa abrir pelo começo
+    st.html(f'<script>/* {i} */ document.querySelector(".st-key-leitura")?.scrollIntoView({{block: "start"}})</script>', unsafe_allow_javascript=True)

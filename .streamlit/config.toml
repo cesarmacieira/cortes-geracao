@@ -3,12 +3,14 @@ gatherUsageStats = false
 
 [theme]
 base = "light"
-primaryColor = "#d97706"
+primaryColor = "#b45309"
 backgroundColor = "#f5f8f8"
 secondaryBackgroundColor = "#e6eef0"
 textColor = "#12303d"
 linkColor = "#00638c"
 borderColor = "#cfdcdf"
+yellowTextColor = "#6b4400"
+yellowBackgroundColor = "#fdeecb"
 font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap"
 headingFont = "Barlow Condensed:https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap"
 baseRadius = "4px"

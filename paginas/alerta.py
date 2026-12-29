@@ -96,29 +96,34 @@ with aba_dia:
     else:
         f = futuro[futuro["codigo"].isin(lista.index)]
         dia = f["dia"].iloc[0]
-        st.subheader(f"{dia:%d/%m/%Y}")
-        st.write("Último dia com programação do ONS nos dados deste app. O corte real ainda não havia sido publicado.")
+        semana = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo")[dia.weekday()]
+        st.subheader(f"Aviso para {semana}, {dia:%d/%m/%Y}")
+        st.write("É o último dia com programação do ONS nos dados deste aplicativo. O corte real ainda não havia sido publicado.")
         por_usina = f.groupby("codigo").agg(pico=("prob", "max"), horas=("prob", lambda p: int((p >= limiar).sum())))
+        # Primeiro a usina escolhida, que é a pergunta de quem abre a página; depois o conjunto
         x = f[f["codigo"] == usina].sort_values("hora")
-        k = st.columns(3)
-        k[0].metric("Usinas com aviso de corte", f"{(por_usina['horas'] > 0).sum()} de {len(por_usina)}")
-        k[1].metric("Horas com aviso, por usina avisada", n(por_usina.loc[por_usina["horas"] > 0, "horas"].mean(), 1) if (por_usina["horas"] > 0).any() else "0")
-        k[2].metric("Avisos que são alarmes falsos", f"{n(10 * (1 - curva[limiar]['precisao']))} em cada 10", help="Medido no teste, com o limiar escolhido ao lado.")
+        with st.container(key="dica_filtros"):
+            st.caption("Para trocar a usina ou o limiar, abra o menu no alto, à esquerda.")
         if x.empty:
-            st.info("O ONS não programou esta usina para este dia.")
+            st.info(f"O ONS não programou {u.nom_usina} para este dia.")
         else:
             horas = x.loc[x["prob"] >= limiar, "hora"]
             st.markdown(f"#### {u.nom_usina}: " + (f"aviso de corte {faixas(horas)}" if len(horas) else "sem aviso de corte"))
             faixa_do_dia(x["hora"], x["prob"], limiar)
-            st.caption(f"Chance de corte em cada hora do dia. Em destaque, as horas com aviso, a partir de {pct(limiar)} de chance.")
+
+        st.markdown("#### " + ("Todas as usinas" if agente == "Todos" and fonte == "Todas" else "Usinas do filtro escolhido"))
+        k = st.columns(3)
+        k[0].metric("Usinas com aviso de corte", f"{(por_usina['horas'] > 0).sum()} de {len(por_usina)}")
+        k[1].metric("Média de horas com aviso", n(por_usina.loc[por_usina["horas"] > 0, "horas"].mean(), 1) if (por_usina["horas"] > 0).any() else "0", help="Entre as usinas que têm aviso.")
+        k[2].metric("Alarmes falsos esperados", f"{n(10 * (1 - curva[limiar]['precisao']))} em cada 10", help="Parte dos avisos que não virou corte no teste, com o limiar escolhido.")
 
         st.markdown("#### As usinas com mais horas de aviso")
         maiores = por_usina.sort_values(["horas", "pico"], ascending=False).head(20).index
         grade = f[f["codigo"].isin(maiores)].pivot(index="codigo", columns="hora", values="prob").reindex(maiores[::-1])
         fig = go.Figure(go.Heatmap(z=100 * grade.values, x=[f"{h}h" for h in grade.columns], y=[usinas.at[c, "nom_usina"] for c in grade.index], xgap=2, ygap=2, zmin=0, zmax=100,
-                                   colorscale=[[0, "#e6eef0"], [0.5, "#ffc861"], [1, "#b45309"]], colorbar=dict(title="chance (%)", thickness=12),
+                                   colorscale=[[0, "#e6eef0"], [0.5, "#ffc861"], [1, "#b45309"]], colorbar=dict(title=dict(text="chance de corte (%)", side="top"), orientation="h", thickness=12, x=0.5, xanchor="center", y=1.0, yanchor="bottom"),
                                    hovertemplate="<b>%{y}</b><br>%{x}: %{z:.0f}% de chance de corte<extra></extra>"))
-        st.plotly_chart(ajustar(fig, "", "hora do dia", 90 + 24 * len(grade)).update_layout(hovermode="closest").update_yaxes(rangemode="normal"), width="stretch", key="calor")
+        st.plotly_chart(ajustar(fig, "", "hora do dia", 150 + 24 * len(grade)).update_layout(hovermode="closest", margin_t=85).update_yaxes(rangemode="normal"), width="stretch", key="calor")
 
         st.markdown("#### Comparação com o que já existe")
         nomes = {"média dos últimos 7 dias": "Média dos últimos 7 dias", "corte já embutido na programação do ONS": "Programação do ONS"}
@@ -127,7 +132,7 @@ with aba_dia:
         st.caption(f"Medido em {av['dias']} dias que o modelo não tinha visto, com o limiar de aviso de {pct(av['limiar'])}. "
                    "A programação do ONS dá menos alarmes falsos, mas deixa de avisar cerca de 4 em cada 10 horas de corte.")
 
-        st.markdown("#### Todas as usinas filtradas")
+        st.markdown("#### Lista de usinas")
         t = por_usina.join(usinas[["nom_usina", "id_estado", "nom_agenteoperador"]]).sort_values(["horas", "pico"], ascending=False)
         t = t[["nom_usina", "id_estado", "nom_agenteoperador", "horas", "pico"]].round({"pico": 2})
         t["pico"] = (100 * t["pico"]).round().astype(int)
@@ -183,7 +188,7 @@ with aba_bat:
         st.info("Esta usina não teve energia cortada no período.")
     else:
         cap = float(h["geracao"].max())
-        c = st.columns(3)
+        c = st.columns(4)
         pot = c[0].number_input("Potência (MW)", 1.0, max(2.0, float(round(cap))), max(1.0, float(round(cap * 0.2))), 1.0, key=f"pot_{usina}")
         st.session_state.setdefault("duracao", 4)
         dur = c[1].slider("Duração (horas)", 1, 10, key="duracao")
@@ -206,7 +211,7 @@ with aba_bat:
         c1.plotly_chart(ajustar(fig, "% da energia cortada", "potência da bateria (MW)"), width="stretch", key="tamanho")
         entregue = pd.Series(r["entrega"][:, 0], index=h.index).resample("D").sum()
         melhor = entregue[::-1].rolling(7).sum()[::-1].idxmax()
-        ini = c2.date_input("Semana a partir de", melhor.date(), h.index[0].date(), h.index[-1].date(), format="DD/MM/YYYY",
+        ini = c[3].date_input("Semana do gráfico, a partir de", melhor.date(), h.index[0].date(), h.index[-1].date(), format="DD/MM/YYYY",
                             key=f"semana_{usina}", help="Começa na semana em que a bateria mais entregou.")
         s = slice(pd.Timestamp(ini), pd.Timestamp(ini) + pd.Timedelta(hours=167))
         op = pd.DataFrame({"perda": h["perda"], "carga": r["carga"][:, 0], "entrega": r["entrega"][:, 0]}, index=h.index).loc[s]
@@ -214,7 +219,8 @@ with aba_bat:
                          go.Scatter(x=op.index, y=op["carga"], name="Carga", line=dict(color=AZUL, width=2), hovertemplate="%{y:.1f} MW"),
                          go.Scatter(x=op.index, y=op["entrega"], name="Entrega", line=dict(color=LARANJA, width=2), hovertemplate="%{y:.1f} MW")])
         fig.update_xaxes(tickformat="%d/%m", hoverformat="%d/%m %Hh")
-        c2.plotly_chart(ajustar(fig, "MW", altura=250), width="stretch", key="semana")
+        c2.markdown("**Operação em uma semana**")
+        c2.plotly_chart(ajustar(fig, "potência (MW)", "dia"), width="stretch", key="semana")
 
         st.markdown("**Quanto a bateria pode custar**")
         cmo = ler("cmo")

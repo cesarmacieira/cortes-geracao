@@ -36,31 +36,67 @@ h3 {border-left: 5px solid #d97706; padding: 0 0 0 .6rem !important; margin: .9r
 .dia div.sim {background: #ffb84d; box-shadow: inset 0 -5px 0 #b45309;}
 .dia b {display: block; font-family: "Barlow Condensed", sans-serif; font-size: 1.15rem;}
 .dia span {font-size: .74rem;}
+.legenda {display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; font-size: .92rem; color: #3f5a66; margin-bottom: .6rem;}
+.legenda i {display: inline-block; width: 1rem; height: 1rem; border-radius: 3px; background: #dce7ea; border: 1px solid #a9bcc3; vertical-align: -.15rem; margin-right: .4rem;}
+.legenda i.sim {background: #ffb84d; border-color: #b45309; box-shadow: inset 0 -4px 0 #b45309;}
 .horarios {container-type: inline-size;}
 @container (max-width: 935px) {.dia {grid-template-columns: repeat(12, minmax(0, 1fr));}}
 @container (max-width: 465px) {.dia {grid-template-columns: repeat(8, minmax(0, 1fr));}}
 @container (max-width: 309px) {.dia {grid-template-columns: repeat(6, minmax(0, 1fr));}}
 
-.passo {background: #fff; border: 1px solid #cfdcdf; border-radius: 4px; padding: 1rem 1.1rem; height: 100%;}
+.passo {background: #fff; border: 1px solid #cfdcdf; border-radius: 4px; padding: 1rem 1.1rem; height: 100%;
+        display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start;}     /* número, título e texto alinhados entre os cartões */
 .passo b.num {display: inline-block; font-family: "Barlow Condensed", sans-serif; font-size: 1.9rem; line-height: 1; color: #b45309; margin-bottom: .3rem;}
 .passo h5 {margin: 0 0 .3rem; padding: 0; font-size: 1.2rem;}
 .passo p {margin: 0; line-height: 1.45;}
+.caixa-passos {container-type: inline-size;}
 .passos {display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .8rem; margin: .4rem 0 1rem;}
+/* cinco passos: todos em uma linha, ou três e dois, sem deixar um cartão sozinho */
+.passos.cinco {grid-template-columns: repeat(5, minmax(0, 1fr));}
+@container (max-width: 940px) {.passos.cinco {grid-template-columns: repeat(6, minmax(0, 1fr));} .passos.cinco .passo {grid-column: span 2;} .passos.cinco .passo:nth-child(n+4) {grid-column: span 3;}}
+@container (max-width: 600px) {.passos.cinco {grid-template-columns: 1fr;} .passos.cinco .passo:nth-child(n) {grid-column: auto;}}
+.st-key-leitura {scroll-margin-top: 4.5rem;}
+.st-key-leitura, .st-key-indice {background: #fff; height: 100%;}
+[data-testid="stColumn"] [data-testid="stLayoutWrapper"]:has(> .st-key-leitura), [data-testid="stColumn"] [data-testid="stLayoutWrapper"]:has(> .st-key-indice) {flex: 1 1 auto;}
+.st-key-indice [role="radiogroup"] {gap: .45rem;}
+[data-testid="stTable"] th {color: #3f5a66 !important;}
 .rodape {border-top: 1px solid #cfdcdf; margin-top: 2.5rem; padding-top: .8rem; font-size: .88rem; color: #3f5a66;}
 [data-testid="stTabs"] [role="tablist"] {flex-wrap: wrap; row-gap: .25rem}
 [data-testid="stTabs"] [role="tab"] {min-height: 2.5rem}
 @media (min-width: 769px) {
   [data-testid="stSidebar"] {transition: none !important}
   [data-testid="stMainBlockContainer"] {padding-inline: clamp(1.5rem, 3vw, 3rem)}
-  .st-key-atalhos {display: none}
+  .st-key-atalhos, .st-key-dica_filtros {display: none}
+  /* índice da documentação acompanha a leitura */
+  .st-key-indice [data-testid="stRadio"] {position: sticky; top: 5rem}
+  .st-key-indice > [data-testid="stElementContainer"] {flex: 1 1 auto}
 }
 @media (max-width: 768px) {
   .st-key-atalhos {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem;
     border-bottom: 1px solid var(--st-border-color, #b9c5c6); padding-bottom: .5rem}
   .st-key-atalhos > div {width: 100%}
+  .st-key-indice [role="radiogroup"] {flex-flow: row wrap; gap: .3rem 1rem}
   .st-key-atalhos p {white-space: normal; overflow-wrap: anywhere}
   .st-key-atalhos a {min-height: 2.5rem}
 }
+/* cartões da mesma linha com a mesma altura */
+[data-testid="stColumn"] > [data-testid="stVerticalBlock"] {height: 100%}
+[data-testid="stColumn"] [data-testid="stElementContainer"]:has(> [data-testid="stMetric"]) {flex: 1 1 auto}
+[data-testid="stColumn"] [data-testid="stElementContainer"] > [data-testid="stMetric"] {height: 100%}
+[data-testid="stColumn"] [data-testid="stMetric"] > div {height: 100%; display: flex; flex-direction: column; justify-content: space-between}
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] * {white-space: nowrap !important}
+/* campos e gráficos da mesma linha alinhados pela base, mesmo com rótulo ou título de duas linhas */
+[data-testid="stColumn"] > [data-testid="stVerticalBlock"] {justify-content: flex-end}
+@media (min-width: 769px) and (max-width: 1150px) {
+  [data-testid="stMetricValue"] {font-size: 1.6rem}
+  /* sem espaço para o índice ao lado do texto, ele fica em cima */
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-indice) > [data-testid="stColumn"] {flex: 1 1 100%; min-width: 100%}
+  .st-key-indice [role="radiogroup"] {flex-flow: row wrap; gap: .3rem 1rem}
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(4)) > [data-testid="stColumn"] {flex: 1 1 calc(50% - 1rem); min-width: calc(50% - 1rem)}
+}
+/* contorno visível nas opções ainda não escolhidas */
+[data-testid="stRadioOption"]:not([data-selected]) > div > div:first-child {background: #6f8791}
+@media (max-width: 768px) {.modebar-container {display: none}}
 [data-testid="stSidebarNav"] a[aria-current="page"] {font-weight: 600; box-shadow: inset 3px 0 var(--st-primary-color)}
 </style>
 """
@@ -87,6 +123,18 @@ def _desenho() -> str:
 DESENHO = "data:image/svg+xml;base64," + b64encode(_desenho().encode()).decode()
 
 
+def _marca(largura: int, nome: str) -> str:
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{largura * 2}" height="80" viewBox="0 0 {largura} 40"><circle cx="25" cy="15" r="11" fill="#ffb84d"/>'
+            '<path d="M13.6 38 L14.6 19 h1.8 L17.4 38Z" fill="#dcebef" stroke="#0e2c3a" stroke-width=".8"/><g fill="#fff" stroke="#0e2c3a" stroke-width=".8">'
+            + "".join(f'<path transform="rotate({a} 15.5 18)" d="M14.6 18 Q13.4 9 15.5 2 Q17.4 10 16.6 18Z"/>' for a in (20, 140, 260))
+            + f'</g><circle cx="15.5" cy="18" r="2" fill="#0e2c3a"/>{nome}</svg>')
+
+
+# Marca no alto do menu; com o menu fechado, só o símbolo
+MARCA = _marca(190, '<text x="44" y="26" font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-weight="600" font-size="19" fill="#fff">Cortes de geração</text>')
+SIMBOLO = _marca(40, "")
+
+
 def topo(titulo: str, frase: str) -> None:
     """Cabeçalho ilustrado de cada página."""
     st.html(f'<div class="topo"><img src="{DESENHO}" alt=""><div class="txt"><h1>{escape(titulo)}</h1><p>{escape(frase)}</p></div></div>')
@@ -95,11 +143,12 @@ def topo(titulo: str, frase: str) -> None:
 def dia(horas, chances, limiar: float) -> None:
     """Faixa das 24 horas: em destaque, as horas com aviso de corte."""
     cel = "".join(f'<div class="{"sim" if p >= limiar else ""}" title="De {h}h a {h + 1}h: {100 * p:.0f}% de chance de corte"><b>{h}h</b><span>{100 * p:.0f}%</span></div>' for h, p in zip(horas, chances))
-    st.html(f'<div class="horarios"><div class="dia">{cel}</div></div>')
+    st.html(f'<div class="horarios"><div class="dia">{cel}</div></div>'
+            f'<div class="legenda"><span><i class="sim"></i>Com aviso: chance de {100 * limiar:.0f}% ou mais</span><span><i></i>Sem aviso</span></div>')
 
 
 def passos(itens: list[tuple[str, str]]) -> None:
-    st.html('<div class="passos">' + "".join(f'<div class="passo"><b class="num">{i}</b><h5>{escape(t)}</h5><p>{escape(p)}</p></div>' for i, (t, p) in enumerate(itens, 1)) + "</div>")
+    st.html(f'<div class="caixa-passos"><div class="passos{" cinco" if len(itens) == 5 else ""}">' + "".join(f'<div class="passo"><b class="num">{i}</b><h5>{escape(t)}</h5><p>{escape(p)}</p></div>' for i, (t, p) in enumerate(itens, 1)) + "</div></div>")
 
 
 def rodape() -> None:
