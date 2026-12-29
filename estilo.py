@@ -8,10 +8,7 @@ import streamlit as st
 
 CSS = """
 <style>
-[data-testid="stHeader"] {background: #0e2c3a;}
-[data-testid="stHeader"] a *, [data-testid="stHeader"] button * {color: #eaf3f5;}
-[data-testid="stTopNavLink"][aria-current="page"], [data-testid="stTopNavLink"]:hover {background: #1b4152;}
-[data-testid="stTopNavLink"][aria-current="page"] {box-shadow: inset 0 -3px 0 #ffb84d;}
+[data-testid="stHeader"] {background: #f5f8f8; border-bottom: 1px solid #cfdcdf;}
 .block-container {padding-top: 4.6rem; max-width: 1280px;}
 h2, h3, h4 {letter-spacing: .005em;}
 h3 {border-left: 5px solid #d97706; padding: 0 0 0 .6rem !important; margin: .9rem 0 .7rem !important;}
@@ -22,7 +19,7 @@ h3 {border-left: 5px solid #d97706; padding: 0 0 0 .6rem !important; margin: .9r
        background: linear-gradient(100deg, #0e2c3a 0%, #0f4a60 55%, #2a7d8f 78%, #f0a83c 118%); color: #fff;}
 .topo img {position: absolute; right: 0; bottom: 0; height: 100%; width: auto; max-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%); mask-image: linear-gradient(90deg, transparent, #000 22%);}
 .topo .txt {position: relative; max-width: 62%;}
-.topo h1 {color: #fff; font-size: 2.7rem; line-height: 1.05; font-weight: 700; padding: 0; margin: 0 0 .5rem;}
+.topo h1 {color: #fff; font-size: clamp(2rem, 3.7cqi, 2.7rem); text-wrap: balance; line-height: 1.1; font-weight: 700; padding: 0; margin: 0 0 .5rem;}
 .topo p {color: #e3f0f3; font-size: 1.08rem; line-height: 1.45; margin: 0;}
 /* com pouco espaço, o desenho fica apagado atrás do texto */
 @container (max-width: 800px) {.topo img {opacity: .16;} .topo .txt {max-width: 100%;}}
@@ -39,7 +36,10 @@ h3 {border-left: 5px solid #d97706; padding: 0 0 0 .6rem !important; margin: .9r
 .dia div.sim {background: #ffb84d; box-shadow: inset 0 -5px 0 #b45309;}
 .dia b {display: block; font-family: "Barlow Condensed", sans-serif; font-size: 1.15rem;}
 .dia span {font-size: .74rem;}
-@media (max-width: 760px) {.dia {grid-template-columns: repeat(8, minmax(0, 1fr));}}
+.horarios {container-type: inline-size;}
+@container (max-width: 935px) {.dia {grid-template-columns: repeat(12, minmax(0, 1fr));}}
+@container (max-width: 465px) {.dia {grid-template-columns: repeat(8, minmax(0, 1fr));}}
+@container (max-width: 309px) {.dia {grid-template-columns: repeat(6, minmax(0, 1fr));}}
 
 .passo {background: #fff; border: 1px solid #cfdcdf; border-radius: 4px; padding: 1rem 1.1rem; height: 100%;}
 .passo b.num {display: inline-block; font-family: "Barlow Condensed", sans-serif; font-size: 1.9rem; line-height: 1; color: #b45309; margin-bottom: .3rem;}
@@ -47,6 +47,21 @@ h3 {border-left: 5px solid #d97706; padding: 0 0 0 .6rem !important; margin: .9r
 .passo p {margin: 0; line-height: 1.45;}
 .passos {display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .8rem; margin: .4rem 0 1rem;}
 .rodape {border-top: 1px solid #cfdcdf; margin-top: 2.5rem; padding-top: .8rem; font-size: .88rem; color: #3f5a66;}
+[data-testid="stTabs"] [role="tablist"] {flex-wrap: wrap; row-gap: .25rem}
+[data-testid="stTabs"] [role="tab"] {min-height: 2.5rem}
+@media (min-width: 769px) {
+  [data-testid="stSidebar"] {transition: none !important}
+  [data-testid="stMainBlockContainer"] {padding-inline: clamp(1.5rem, 3vw, 3rem)}
+  .st-key-atalhos {display: none}
+}
+@media (max-width: 768px) {
+  .st-key-atalhos {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem;
+    border-bottom: 1px solid var(--st-border-color, #b9c5c6); padding-bottom: .5rem}
+  .st-key-atalhos > div {width: 100%}
+  .st-key-atalhos p {white-space: normal; overflow-wrap: anywhere}
+  .st-key-atalhos a {min-height: 2.5rem}
+}
+[data-testid="stSidebarNav"] a[aria-current="page"] {font-weight: 600; box-shadow: inset 3px 0 var(--st-primary-color)}
 </style>
 """
 
@@ -80,7 +95,7 @@ def topo(titulo: str, frase: str) -> None:
 def dia(horas, chances, limiar: float) -> None:
     """Faixa das 24 horas: em destaque, as horas com aviso de corte."""
     cel = "".join(f'<div class="{"sim" if p >= limiar else ""}" title="De {h}h a {h + 1}h: {100 * p:.0f}% de chance de corte"><b>{h}h</b><span>{100 * p:.0f}%</span></div>' for h, p in zip(horas, chances))
-    st.html(f'<div class="dia">{cel}</div>')
+    st.html(f'<div class="horarios"><div class="dia">{cel}</div></div>')
 
 
 def passos(itens: list[tuple[str, str]]) -> None:

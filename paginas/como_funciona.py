@@ -55,7 +55,6 @@ for t, d in [("Corte de geração", "Redução da geração de uma usina por ord
              ("Alarme falso", "Hora avisada em que o corte não aconteceu."),
              ("Limiar", "Chance mínima para o aplicativo dar o aviso. Mais alto, menos alarmes falsos e mais cortes sem aviso."),
              ("CMO", "Custo marginal de operação, calculado pelo ONS. Serve de ponto de partida para o preço da energia no estudo de bateria.")]:
-    with st.expander(t):
-        st.write(d)
+    st.markdown(f"**{t}**  \n{d}")
 st.write("Quer o detalhe do método, das fontes e da validação?")
 st.page_link("paginas/documentacao.py", label="Abrir a documentação técnica", icon=":material/description:")

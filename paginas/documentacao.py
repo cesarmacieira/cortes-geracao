@@ -45,7 +45,7 @@ def mostrar(blocos: list, num: str) -> None:
 
 
 nomes = ["Resumo", *(f"{i} {t}" for i, (t, _) in enumerate(SECOES, 1)), "Referências", *(f"Apêndice {chr(65 + i)}: {t}" for i, (t, _) in enumerate(APENDICES))]
-secao = st.selectbox("Seção", nomes, key="secao")
+secao = st.radio("Seção", nomes, key="secao", horizontal=True)
 i = nomes.index(secao)
 with st.container(border=True):
     st.subheader(secao)

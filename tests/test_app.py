@@ -16,6 +16,15 @@ def test_app_abre_e_responde_aos_filtros():
     app.sidebar.selectbox[0].select("Todos")
     app.sidebar.selectbox[1].select("Solar").run()
     app.slider[0].set_value(8).run()
+    app.sidebar.select_slider[0].set_value(0.5).run()
+    selecionada = app.sidebar.selectbox[2].value
+    app.switch_page("paginas/panorama.py").run()
+    assert not app.exception
+    app.switch_page("paginas/alerta.py").run()
+    assert app.sidebar.selectbox[1].value == "Solar"
+    assert app.sidebar.selectbox[2].value == selecionada
+    assert app.slider[0].value == 8
+    assert app.sidebar.select_slider[0].value == 0.5
     assert not app.exception
 
 
@@ -31,8 +40,8 @@ def test_paginas_abrem_e_a_tabela_do_panorama_tem_porcentagens_validas():
     app.switch_page("paginas/como_funciona.py").run()
     assert not app.exception
     app.switch_page("paginas/documentacao.py").run()
-    for secao in app.selectbox[0].options:
-        app.selectbox[0].select(secao).run()
+    for secao in app.radio[0].options:
+        app.radio[0].set_value(secao).run()
         assert not app.exception, secao
 
 

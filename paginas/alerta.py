@@ -61,10 +61,10 @@ topo("Alerta de cortes e estudo de bateria",
      "Veja, na véspera, em que horas o ONS deve limitar cada usina eólica ou solar. Depois, simule quanta energia cortada uma bateria recuperaria.")
 
 with st.sidebar:
-    st.header("Usina")
+    st.subheader("Filtros do alerta")
     no_app = usinas[usinas.index.isin(teste["codigo"].unique())]
-    agente = st.selectbox("Operador", ["Todos", *sorted(no_app["nom_agenteoperador"].dropna().unique())])
-    fonte = st.selectbox("Fonte", ["Todas", *FONTES.values()])
+    agente = st.selectbox("Operador", ["Todos", *sorted(no_app["nom_agenteoperador"].dropna().unique())], key="operador")
+    fonte = st.selectbox("Fonte", ["Todas", *FONTES.values()], key="fonte")
     lista = no_app[((agente == "Todos") | (no_app["nom_agenteoperador"] == agente))
                    & ((fonte == "Todas") | (no_app["fonte"].map(FONTES) == fonte))]
     if lista.empty:
@@ -72,7 +72,9 @@ with st.sidebar:
         st.stop()
     perdas = teste[teste["codigo"].isin(lista.index)].groupby("codigo")["perda"].sum()
     ordem = perdas.sort_values(ascending=False).index.tolist()
-    usina = st.selectbox("Usina ou conjunto", ordem, help="Em ordem de energia cortada desde agosto de 2026.",
+    if st.session_state.get("usina") not in ordem:
+        st.session_state.pop("usina", None)
+    usina = st.selectbox("Usina ou conjunto", ordem, key="usina", help="Em ordem de energia cortada desde agosto de 2026.",
                          format_func=lambda c: f"{usinas.at[c, 'nom_usina']} ({usinas.at[c, 'id_estado']})")
     u = usinas.loc[usina]
     st.caption(f"{FONTES[u.fonte]}, {SUB[u.id_subsistema]}. Operador: {u.nom_agenteoperador}.")
@@ -80,8 +82,8 @@ with st.sidebar:
 with st.sidebar:
     st.divider()
     curva = {x["limiar"]: x for x in av["por_limiar"]}
-    padrao = av["limiar"]
-    limiar = st.select_slider("Avisar a partir de que chance", sorted(curva), padrao, format_func=pct)
+    st.session_state.setdefault("limiar", av["limiar"])
+    limiar = st.select_slider("Avisar a partir de que chance", sorted(curva), format_func=pct, key="limiar")
     st.caption(f"No teste, com este limiar, {pct(curva[limiar]['precisao'])} dos avisos estavam certos e "
                f"{pct(curva[limiar]['recall'])} das horas com corte foram avisadas. Suba o limiar para ter menos alarmes falsos.")
 
@@ -183,7 +185,8 @@ with aba_bat:
         cap = float(h["geracao"].max())
         c = st.columns(3)
         pot = c[0].number_input("Potência (MW)", 1.0, max(2.0, float(round(cap))), max(1.0, float(round(cap * 0.2))), 1.0, key=f"pot_{usina}")
-        dur = c[1].slider("Duração (horas)", 1, 10, 4)
+        st.session_state.setdefault("duracao", 4)
+        dur = c[1].slider("Duração (horas)", 1, 10, key="duracao")
         ef = c[2].slider("Eficiência de ida e volta (%)", 70, 95, 85, help="Hipótese. Use a do fabricante.") / 100
         r = rodar(usina, (pot,), (float(dur),), ef)
         ano = float(r["entregue_mwh"][0]) * 365 / dias
