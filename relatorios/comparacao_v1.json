@@ -1,0 +1,28 @@
+{
+ "descricao": "Diferença versão 2 menos versão 1 no mesmo teste, IC 95% por bootstrap de semanas",
+ "precisao": [
+  0.0228,
+  0.0316,
+  0.0405
+ ],
+ "recall": [
+  -0.0315,
+  -0.0211,
+  -0.0119
+ ],
+ "erro_usina_dia": [
+  -0.0509,
+  -0.0342,
+  -0.0187
+ ],
+ "erro_pais_dia": [
+  -0.0568,
+  -0.0266,
+  0.0021
+ ],
+ "ordem": [
+  "2,5%",
+  "mediana",
+  "97,5%"
+ ]
+}

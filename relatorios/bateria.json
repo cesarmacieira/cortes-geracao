@@ -1,0 +1,63 @@
+{
+ "inicio": "2025-12-28",
+ "fim": "2026-12-27",
+ "usinas": 245,
+ "cortada_twh": 28.69,
+ "eficiencia": 0.85,
+ "casos": [
+  {
+   "potencia_da_usina": 0.1,
+   "horas": 2,
+   "entregue_twh": 2.41,
+   "recuperacao": 0.084
+  },
+  {
+   "potencia_da_usina": 0.1,
+   "horas": 4,
+   "entregue_twh": 4.16,
+   "recuperacao": 0.145
+  },
+  {
+   "potencia_da_usina": 0.1,
+   "horas": 8,
+   "entregue_twh": 5.85,
+   "recuperacao": 0.2039
+  },
+  {
+   "potencia_da_usina": 0.2,
+   "horas": 2,
+   "entregue_twh": 4.4,
+   "recuperacao": 0.1534
+  },
+  {
+   "potencia_da_usina": 0.2,
+   "horas": 4,
+   "entregue_twh": 7.36,
+   "recuperacao": 0.2566
+  },
+  {
+   "potencia_da_usina": 0.2,
+   "horas": 8,
+   "entregue_twh": 9.95,
+   "recuperacao": 0.3467
+  },
+  {
+   "potencia_da_usina": 0.5,
+   "horas": 2,
+   "entregue_twh": 8.97,
+   "recuperacao": 0.3128
+  },
+  {
+   "potencia_da_usina": 0.5,
+   "horas": 4,
+   "entregue_twh": 13.51,
+   "recuperacao": 0.4708
+  },
+  {
+   "potencia_da_usina": 0.5,
+   "horas": 8,
+   "entregue_twh": 16.6,
+   "recuperacao": 0.5786
+  }
+ ]
+}

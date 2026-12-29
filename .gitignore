@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+catboost_info/
+.streamlit/secrets.toml
+.env
+# Dados brutos e intermediários: refeitos pelas etapas 01 a 04
+data/
+*.part
+*.tmp
+# O app não usa o modelo treinado: ele lê só dados_app/ e relatorios/
+modelos/*.joblib
